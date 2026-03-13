@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Acceso | Sistema Clínica</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body class="center">
+
+  <div class="card login-card">
+    
+    <h2>Sistema de Gestión</h2>
+    <p class="subtitle">Ingresa tus credenciales para acceder</p>
+
+    <!-- PESTAÑAS -->
+    <div class="tabs">
+      <button id="tabLogin" class="tab active" onclick="mostrarLogin()">Iniciar Sesión</button>
+      <button id="tabRegistro" class="tab" onclick="mostrarRegistro()">Registrarse</button>
+    </div>
+
+    <!-- LOGIN -->
+    <form id="loginForm" class="form">
+      <div class="input-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="loginEmail" placeholder="usuario@ejemplo.com" required>
+      </div>
+
+      <div class="input-group">
+        <label>Contraseña</label>
+        <div class="password-box">
+          <input type="password" id="loginPassword" placeholder="••••••••" required>
+          <span class="toggle-pass" onclick="togglePassword('loginPassword')">👁</span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary">Ingresar</button>
+      <p id="loginError" class="error"></p>
+    </form>
+
+    <!-- REGISTRO -->
+    <form id="registroForm" class="form hidden">
+      <div class="input-group">
+        <label>Nombre Completo</label>
+        <input type="text" id="regNombre" placeholder="Juan Pérez" required>
+      </div>
+
+      <div class="input-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="regEmail" placeholder="usuario@ejemplo.com" required>
+      </div>
+
+      <div class="input-group">
+        <label>Contraseña</label>
+        <div class="password-box">
+          <input type="password" id="regPassword" placeholder="••••••••" required>
+          <span class="toggle-pass" onclick="togglePassword('regPassword')">👁</span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary">Crear Cuenta</button>
+      <p id="regMsg" class="success"></p>
+    </form>
+
+    <p style="margin-top:12px; font-size:12px; color:#000000;">
+      Talia Kimara Guzman Trujillo © 2026
+    </p>
+
+  </div>
+
+<script type="module" src="/js/auth.js"></script>
+
+<script>
+  function mostrarLogin(){
+    tabLogin.classList.add("active")
+    tabRegistro.classList.remove("active")
+    loginForm.classList.remove("hidden")
+    registroForm.classList.add("hidden")
+  }
+
+  function mostrarRegistro(){
+    tabRegistro.classList.add("active")
+    tabLogin.classList.remove("active")
+    registroForm.classList.remove("hidden")
+    loginForm.classList.add("hidden")
+  }
+
+  function togglePassword(id){
+    const input = document.getElementById(id)
+    input.type = input.type === "password" ? "text" : "password"
+  }
+</script>
+
+</body>
+</html>

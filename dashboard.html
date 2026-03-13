@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Panel de Control</title>
+
+<link rel="stylesheet" href="css/styles.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+<h2>Clínica Admin</h2>
+
+<nav>
+
+<a href="dashboard.html">
+📊 Dashboard
+</a>
+
+<a href="modules/residuos.html">
+🗑️ Gestión de Residuos
+</a>
+
+<a href="modules/pesaje.html">
+🧺 Pesaje de Ropa
+</a>
+
+<a href="modules/mediciones.html">
+🧪 PH y Cloro
+</a>
+
+<a href="modules/recordatorios.html">
+📝 Recordatorios
+</a>
+
+</nav>
+
+</aside>
+
+
+<!-- CONTENIDO -->
+<main class="content">
+
+<h1>Panel de Control</h1>
+
+
+<!-- TARJETAS -->
+<div class="cards">
+
+<div class="card stat">
+<h3>Residuos (Hoy) 🗑️</h3>
+<p id="statResiduos">0 kg</p>
+</div>
+
+<div class="card stat">
+<h3>Ropa sucia 📉</h3>
+<p id="statRopa">0 kg</p>
+</div>
+
+<div class="card stat">
+<h3>Promedio pH 🧪</h3>
+<p id="statPh">0</p>
+</div>
+
+<div class="card stat">
+<h3>Promedio Cloro 🧪</h3>
+<p id="statCloro">0</p>
+</div>
+
+</div>
+
+
+<!-- GRID PRINCIPAL -->
+<div class="dashboard-grid">
+
+
+<!-- GRAFICO -->
+<div class="card chart-box">
+
+<h3>Residuos por Tipo</h3>
+
+<canvas id="graficoResiduos"></canvas>
+
+</div>
+
+
+<!-- ACTIVIDAD -->
+<div class="card activity">
+
+<h3>Actividad Reciente</h3>
+
+<ul id="actividad">
+
+<li data-time="2026-03-11T18:30:00">
+Registro de residuos
+<span class="time"></span>
+</li>
+
+<li data-time="2026-03-11T18:10:00">
+Pesaje de ropa
+<span class="time"></span>
+</li>
+
+<li data-time="2026-03-11T17:00:00">
+Medición pH
+<span class="time"></span>
+</li>
+
+</ul>
+
+</div>
+
+</div>
+
+</main>
+
+</div>
+
+
+<!-- JS -->
+<script type="module" src="js/dashboard.js"></script>
+
+</body>
+
+</html>

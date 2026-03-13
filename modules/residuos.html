@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión de Residuos RH1 | Clínica</title>
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/pptxgenjs/dist/pptxgen.bundle.js"></script>
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+<h2>Clínica Admin</h2>
+
+<nav>
+
+<a href="/dashboard.html">
+📊 Dashboard
+</a>
+
+<a href="residuos.html">
+🗑️ Gestión de Residuos
+</a>
+
+<a href="pesaje.html">
+🧺 Pesaje de Ropa
+</a>
+
+<a href="mediciones.html">
+🧪 PH y Cloro
+</a>
+
+<a href="recordatorios.html">
+📝 Recordatorios
+</a>
+
+</nav>
+
+</aside>
+
+<!-- CONTENIDO -->
+<main class="content">
+
+<div class="header-row">
+<h1>Gestión de Residuos Hospitalarios (RH1)</h1>
+<button class="btn-primary" onclick="mostrarFormulario()">+ Nuevo Registro</button>
+</div>
+
+<!-- KPIs -->
+<div class="cards">
+
+<div class="card stat">
+<h3>Total Residuos</h3>
+<p id="totalResiduos">0 kg</p>
+</div>
+
+<div class="card stat">
+<h3>Registros</h3>
+<p id="totalRegistros">0</p>
+</div>
+
+</div>
+
+<!-- FORMULARIO -->
+<div class="card hidden" id="cardForm">
+
+<h3>Registrar Residuo</h3>
+
+<form id="formResiduos" class="form-grid">
+
+<div class="input-group">
+<label>Fecha</label>
+<input type="date" id="fecha" required>
+</div>
+
+<div class="input-group">
+<label>Servicio</label>
+
+<select id="piso" required>
+
+<option value="">Seleccionar</option>
+
+<option value="Hospitalización">Hospitalización</option>
+<option value="Urgencias">Urgencias</option>
+<option value="Consulta externa">Consulta externa</option>
+<option value="Cirugia">Cirugia</option>
+<option value="Laboratorio">Laboratorio</option>
+<option value="Cocina">Cocina</option>
+<option value="Administracion">Administración</option>
+<option value="Uci">Uci</option>
+<option value="Hemodinamia">Hemodinamia</option>
+<option value="Cardiologia">Cardiologia</option>
+
+</select>
+</div>
+
+<div class="input-group">
+<label>Tipo de Residuo</label>
+
+<select id="tipo" onchange="mostrarOtroResiduo()" required>
+
+<option value="">Seleccionar</option>
+
+<option>Anatomopatológicos</option>
+<option>Biocontaminados</option>
+<option>Cortopunzantes</option>
+<option>Residuos Comunes</option>
+<option>Reciclaje</option>
+<option>Viaflex</option>
+
+<option value="otros">Otros</option>
+
+</select>
+</div>
+
+<!-- CAMPOS PARA OTROS -->
+<div id="otroResiduo" style="display:none">
+
+<div class="input-group">
+<label>Nombre del residuo</label>
+<input type="text" id="nombreOtroResiduo" placeholder="Escriba el nombre">
+</div>
+
+<div class="input-group">
+<label>Peso del residuo (kg)</label>
+<input type="number" id="pesoOtroResiduo" step="0.1">
+</div>
+
+</div>
+
+<div class="input-group">
+<label>Peso (kg)</label>
+<input type="number" id="peso" step="0.1">
+</div>
+
+<div class="input-group full">
+<button type="submit" class="btn-primary">Guardar Registro</button>
+</div>
+
+</form>
+
+</div>
+
+<!-- GRÁFICA -->
+<div class="card">
+
+<div class="header-row">
+<h3>Residuos por Tipo</h3>
+<button class="btn-primary" onclick="exportarPPT()">Exportar PowerPoint</button>
+</div>
+
+<canvas id="graficoResiduos"></canvas>
+
+</div>
+
+<!-- TABLA -->
+<div class="card">
+
+<h3>Historial de Registros</h3>
+
+<table class="table">
+
+<thead>
+<tr>
+<th>Fecha</th>
+<th>Piso</th>
+<th>Tipo</th>
+<th>Peso (kg)</th>
+</tr>
+</thead>
+
+<tbody id="tablaResiduos"></tbody>
+
+</table>
+
+</div>
+
+</main>
+</div>
+
+<script>
+
+const form = document.getElementById("formResiduos")
+const cardForm = document.getElementById("cardForm")
+const tabla = document.getElementById("tablaResiduos")
+
+let registros = JSON.parse(localStorage.getItem("residuos")) || []
+let chart
+
+function mostrarFormulario(){
+cardForm.classList.toggle("hidden")
+}
+
+function mostrarOtroResiduo(){
+
+const tipo = document.getElementById("tipo").value
+const campo = document.getElementById("otroResiduo")
+
+if(tipo === "otros"){
+campo.style.display = "block"
+}else{
+campo.style.display = "none"
+}
+
+}
+
+function guardar(){
+localStorage.setItem("residuos", JSON.stringify(registros))
+}
+
+function actualizarKPIs(){
+
+const totalKg = registros.reduce((sum,r)=>sum+r.peso,0)
+
+totalResiduos.textContent = totalKg.toFixed(1) + " kg"
+totalRegistros.textContent = registros.length
+
+}
+
+function renderTabla(){
+
+tabla.innerHTML=""
+
+registros.forEach(r=>{
+
+tabla.innerHTML += `
+<tr>
+<td>${r.fecha}</td>
+<td>Piso ${r.piso}</td>
+<td>${r.tipo}</td>
+<td>${r.peso} kg</td>
+</tr>
+`
+
+})
+
+}
+
+function renderGrafico(){
+
+const porTipo={}
+
+registros.forEach(r=>{
+porTipo[r.tipo]=(porTipo[r.tipo]||0)+r.peso
+})
+
+const ctx=document.getElementById("graficoResiduos")
+
+if(chart) chart.destroy()
+
+chart=new Chart(ctx,{
+type:'bar',
+data:{
+labels:Object.keys(porTipo),
+datasets:[{
+label:'Peso total (kg)',
+data:Object.values(porTipo),
+borderRadius:6
+}]
+},
+options:{responsive:true,scales:{y:{beginAtZero:true}}}
+})
+
+}
+
+form.addEventListener("submit",e=>{
+
+e.preventDefault()
+
+let tipoSeleccionado = tipo.value
+let pesoFinal = parseFloat(peso.value)
+
+if(tipoSeleccionado === "otros"){
+tipoSeleccionado = nombreOtroResiduo.value
+pesoFinal = parseFloat(pesoOtroResiduo.value)
+}
+
+registros.push({
+fecha:fecha.value,
+piso:piso.value,
+tipo:tipoSeleccionado,
+peso:pesoFinal
+})
+
+guardar()
+form.reset()
+
+actualizarKPIs()
+renderTabla()
+renderGrafico()
+
+})
+
+function exportarPPT(){
+
+const pptx=new PptxGenJS()
+
+let slide=pptx.addSlide()
+
+slide.addText("Reporte de Residuos RH1",{x:1,y:0.5,fontSize:18})
+
+const canvas=document.getElementById("graficoResiduos")
+
+slide.addImage({
+data:canvas.toDataURL("image/png"),
+x:1,
+y:1,
+w:8,
+h:4.5
+})
+
+pptx.writeFile("Reporte_Residuos_RH1.pptx")
+
+}
+
+actualizarKPIs()
+renderTabla()
+renderGrafico()
+
+</script>
+
+</body>
+</html>

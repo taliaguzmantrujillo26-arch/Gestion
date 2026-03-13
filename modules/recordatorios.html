@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recordatorios | Clínica</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+<aside class="sidebar">
+
+<h2>Clínica Admin</h2>
+
+<nav>
+
+<a href="/dashboard.html">
+📊 Dashboard
+</a>
+
+<a href="residuos.html">
+🗑️ Gestión de Residuos
+</a>
+
+<a href="pesaje.html">
+🧺 Pesaje de Ropa
+</a>
+
+<a href="mediciones.html">
+🧪 PH y Cloro
+</a>
+
+<a href="recordatorios.html">
+📝 Recordatorios
+</a>
+
+</nav>
+
+</aside>
+
+  <!-- CONTENIDO -->
+  <main class="content">
+    <div class="header-row">
+      <h1>Recordatorios de Actividades</h1>
+      <button class="btn-primary" onclick="mostrarFormulario()">+ Nuevo Recordatorio</button>
+    </div>
+
+    <!-- FILTRO -->
+    <div class="card">
+      <h3>Filtros</h3>
+      <div class="input-group">
+        <label>Estado</label>
+        <select id="filtroEstado">
+          <option value="todos">Todos</option>
+          <option value="Pendiente">Pendientes</option>
+          <option value="Completado">Completados</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- FORMULARIO -->
+    <div class="card hidden" id="cardForm">
+      <h3>Nuevo Recordatorio</h3>
+
+      <form id="formRecordatorio" class="form-grid">
+
+        <div class="input-group">
+          <label>Actividad</label>
+          <input type="text" id="actividad" placeholder="Ej: Revisión residuos Piso 3" required>
+        </div>
+
+        <div class="input-group">
+          <label>Fecha</label>
+          <input type="date" id="fecha" required>
+        </div>
+
+        <div class="input-group">
+          <label>Hora</label>
+          <input type="time" id="hora" required>
+        </div>
+
+        <div class="input-group">
+          <label>Prioridad</label>
+          <select id="prioridad" required>
+            <option value="">Seleccionar</option>
+            <option>Alta</option>
+            <option>Media</option>
+            <option>Baja</option>
+          </select>
+        </div>
+
+        <div class="input-group full">
+          <button type="submit" class="btn-primary">Guardar Recordatorio</button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- LISTA -->
+    <div class="card">
+      <h3>Lista de Recordatorios</h3>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Actividad</th>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Prioridad</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaRecordatorios"></tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const form = document.getElementById("formRecordatorio")
+const cardForm = document.getElementById("cardForm")
+const tabla = document.getElementById("tablaRecordatorios")
+const filtroEstado = document.getElementById("filtroEstado")
+
+let recordatorios = JSON.parse(localStorage.getItem("recordatorios")) || []
+
+function mostrarFormulario(){
+  cardForm.classList.toggle("hidden")
+}
+
+function guardar(){
+  localStorage.setItem("recordatorios", JSON.stringify(recordatorios))
+}
+
+function badgePrioridad(p){
+  if(p==="Alta") return '<span class="badge warn">Alta</span>'
+  if(p==="Media") return '<span class="badge" style="background:#fef3c7;color:#92400e">Media</span>'
+  return '<span class="badge ok">Baja</span>'
+}
+
+function badgeEstado(e){
+  return e==="Completado"
+    ? '<span class="badge ok">Completado</span>'
+    : '<span class="badge warn">Pendiente</span>'
+}
+
+function renderTabla(){
+  tabla.innerHTML=""
+  const filtro = filtroEstado.value
+
+  recordatorios
+    .filter(r=> filtro==="todos" || r.estado===filtro)
+    .forEach((r,i)=>{
+      tabla.innerHTML += `
+        <tr>
+          <td>${r.actividad}</td>
+          <td>${r.fecha}</td>
+          <td>${r.hora}</td>
+          <td>${badgePrioridad(r.prioridad)}</td>
+          <td>${badgeEstado(r.estado)}</td>
+          <td>
+            <button onclick="toggleEstado(${i})">✔</button>
+            <button onclick="eliminar(${i})">🗑</button>
+          </td>
+        </tr>
+      `
+    })
+}
+
+form.addEventListener("submit",e=>{
+  e.preventDefault()
+
+  recordatorios.push({
+    actividad:actividad.value,
+    fecha:fecha.value,
+    hora:hora.value,
+    prioridad:prioridad.value,
+    estado:"Pendiente"
+  })
+
+  guardar()
+  form.reset()
+  renderTabla()
+})
+
+filtroEstado.addEventListener("change", renderTabla)
+
+function toggleEstado(i){
+  recordatorios[i].estado =
+    recordatorios[i].estado==="Pendiente" ? "Completado" : "Pendiente"
+  guardar()
+  renderTabla()
+}
+
+function eliminar(i){
+  if(confirm("¿Eliminar recordatorio?")){
+    recordatorios.splice(i,1)
+    guardar()
+    renderTabla()
+  }
+}
+
+renderTabla()
+</script>
+
+</body>
+</html>

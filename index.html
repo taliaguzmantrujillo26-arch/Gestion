@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Gestión Ambiental Clínica</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body class="center">
+
+  <div class="card" style="max-width:420px; text-align:center;">
+    <h1>Sistema de Gestión Ambiental</h1>
+    <p>Ingresa tus credenciales para acceder</p>
+
+    <div style="margin-top:20px;">
+      <button class="btn-primary" onclick="irLogin()">Iniciar Sesión</button>
+    </div>
+
+    <p style="margin-top:12px; font-size:12px; color:#000000;">
+      Talia Kimara Guzman Trujillo © 2026
+    </p>
+  </div>
+
+<script>
+  // Si ya inició sesión → ir al dashboard
+  const usuario = localStorage.getItem("usuario")
+  if(usuario){
+    window.location.href = "dashboard.html"
+  }
+
+  function irLogin(){
+    window.location.href = "login.html"
+  }
+</script>
+
+</body>
+</html>

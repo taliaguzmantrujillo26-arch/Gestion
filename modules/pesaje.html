@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pesaje de Ropa | Clínica</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/pptxgenjs/dist/pptxgen.bundle.js"></script>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+<h2>Clínica Admin</h2>
+
+<nav>
+
+<a href="/dashboard.html">
+📊 Dashboard
+</a>
+
+<a href="residuos.html">
+🗑️ Gestión de Residuos
+</a>
+
+<a href="pesaje.html">
+🧺 Pesaje de Ropa
+</a>
+
+<a href="mediciones.html">
+🧪 PH y Cloro
+</a>
+
+<a href="recordatorios.html">
+📝 Recordatorios
+</a>
+
+</nav>
+
+</aside>
+
+  <!-- CONTENIDO -->
+  <main class="content">
+    <div class="header-row">
+      <h1>Pesaje de Ropa</h1>
+      <button class="btn-primary" onclick="mostrarFormulario()">+ Nuevo Pesaje</button>
+    </div>
+
+    <!-- FORMULARIO -->
+    <div class="card hidden" id="cardForm">
+      <h3>Registrar Pesaje</h3>
+
+      <form id="formPesaje" class="form-grid">
+        <div class="input-group">
+          <label>Fecha</label>
+          <input type="date" id="fecha" required>
+        </div>
+
+        <div class="input-group">
+          <label>Turno</label>
+          <select id="turno" required>
+            <option value="">Seleccionar</option>
+            <option>Mañana</option>
+            <option>Tarde</option>
+            <option>Noche</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>Tipo</label>
+          <select id="tipo" required>
+            <option value="">Seleccionar</option>
+            <option>Limpia</option>
+            <option>Sucia</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>Servicio</label>
+          <select id="servicio" required>
+            <option value="">Seleccionar</option>
+            <option>Urgencias</option>
+            <option>Quirófano</option>
+            <option>UCI</option>
+            <option>Hospitalización 5 </option>
+            <option>hospitalización 4</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>Peso (kg)</label>
+          <input type="number" id="peso" step="0.1" required>
+        </div>
+
+        <div class="input-group full">
+          <button type="submit" class="btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- GRÁFICA -->
+    <div class="card">
+      <div class="header-row">
+        <h3>Gráfica de Pesaje por Servicio</h3>
+        <button class="btn-primary" onclick="exportarPPT()">Exportar PowerPoint</button>
+      </div>
+      <canvas id="graficoPesaje"></canvas>
+    </div>
+
+    <!-- TABLA ROPA LIMPIA -->
+    <div class="card">
+      <h3>Ropa Limpia</h3>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Turno</th>
+            <th>Servicio</th>
+            <th>Peso (kg)</th>
+          </tr>
+        </thead>
+        <tbody id="tablaLimpia"></tbody>
+      </table>
+    </div>
+
+    <!-- TABLA ROPA CONTAMINADA -->
+    <div class="card">
+      <h3>Ropa sucia</h3>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Turno</th>
+            <th>Servicio</th>
+            <th>Peso (kg)</th>
+          </tr>
+        </thead>
+        <tbody id="tablaContaminada"></tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const form = document.getElementById("formPesaje")
+const cardForm = document.getElementById("cardForm")
+const tablaLimpia = document.getElementById("tablaLimpia")
+const tablaContaminada = document.getElementById("tablaContaminada")
+
+let registros = JSON.parse(localStorage.getItem("pesajes")) || []
+let chart
+
+function mostrarFormulario(){
+  cardForm.classList.toggle("hidden")
+}
+
+function guardar(){
+  localStorage.setItem("pesajes", JSON.stringify(registros))
+}
+
+function renderTablas(){
+  tablaLimpia.innerHTML=""
+  tablaContaminada.innerHTML=""
+
+  registros.forEach(r=>{
+    const fila = `
+      <tr>
+        <td>${r.fecha}</td>
+        <td>${r.turno}</td>
+        <td>${r.servicio}</td>
+        <td>${r.peso} kg</td>
+      </tr>
+    `
+    if(r.tipo==="Limpia") tablaLimpia.innerHTML+=fila
+    else tablaContaminada.innerHTML+=fila
+  })
+}
+
+function renderGrafico(){
+  const porServicio = {}
+  registros.forEach(r=>{
+    porServicio[r.servicio]=(porServicio[r.servicio]||0)+r.peso
+  })
+
+  const ctx=document.getElementById("graficoPesaje")
+  if(chart) chart.destroy()
+
+  chart=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:Object.keys(porServicio),
+      datasets:[{
+        label:'Peso total (kg)',
+        data:Object.values(porServicio),
+        borderRadius:6
+      }]
+    },
+    options:{responsive:true,scales:{y:{beginAtZero:true}}}
+  })
+}
+
+form.addEventListener("submit",e=>{
+  e.preventDefault()
+  registros.push({
+    fecha:fecha.value,
+    turno:turno.value,
+    tipo:tipo.value,
+    servicio:servicio.value,
+    peso:parseFloat(peso.value)
+  })
+  guardar()
+  form.reset()
+  renderTablas()
+  renderGrafico()
+})
+
+function exportarPPT(){
+  const pptx=new PptxGenJS()
+  let slide=pptx.addSlide()
+  slide.addText("Reporte de Pesaje de Ropa",{x:1,y:0.5,fontSize:18})
+  const canvas=document.getElementById("graficoPesaje")
+  slide.addImage({data:canvas.toDataURL("image/png"),x:1,y:1,w:8,h:4.5})
+  pptx.writeFile("Reporte_Pesaje_Ropa.pptx")
+}
+
+renderTablas()
+renderGrafico()
+</script>
+
+</body>
+</html>
